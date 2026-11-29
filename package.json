@@ -1,0 +1,8 @@
+{
+  "name": "vsco-downloader",
+  "version": "6.0.0-alpha.5",
+  "private": true,
+  "scripts": {
+    "test": "node --check src/VSCO-Downloader.user.js && node tests/test-alpha-discovery.cjs src/VSCO-Downloader.user.js && node tests/test-alpha.5-terminal-zip.cjs src/VSCO-Downloader.user.js && node tests/test-alpha.5-transfers.cjs src/VSCO-Downloader.user.js"
+  }
+}

@@ -1,0 +1,28 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),os=require('os'),path=require('path');
+const file=process.argv[2];
+const all=fs.readFileSync(file,'utf8');
+new vm.Script(all);
+const start=all.indexOf('// Módulo independente');
+let batch=all.slice(start).replace(/\s*if\(document\.readyState==='loading'\)document\.addEventListener\('DOMContentLoaded',tick,\{once:true\}\);else tick\(\);\s*setInterval\(tick,650\);/, "globalThis.test={state,run,check,stop,rawURL,ZipStore,nativePicker,requestArchiveDownload,checkpoint,pendingIDs,queueSummary,bindUI:(v)=>{ui=v;}};");
+assert(batch.includes('globalThis.test'));
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vsco46-test-'));
+const store={};const transfers=[];let active=0,maxActive=0,deny=false;const bytes=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==','base64');
+const loc={pathname:'/fixture/gallery',href:'https://vsco.co/fixture/gallery',origin:'https://vsco.co'};
+let pickerCalls=0, writerClosed=0, pickerDenied=false, pickerCancelled=false, windowCalls=0;
+const archive=path.join(temp,'fixture_VSCO.zip');
+const owner={showSaveFilePicker(options){assert.equal(this,owner);pickerCalls++;assert.equal(options.suggestedName,'fixture_VSCO.zip');if(pickerDenied)throw Object.assign(new Error('Requires user activation'),{name:'SecurityError'});if(pickerCancelled)return Promise.reject(Object.assign(new Error('Cancelled'),{name:'AbortError'}));return Promise.resolve({async createWritable(){const fd=fs.openSync(archive,'w');let closed=false;return {async write(b){fs.writeSync(fd,b instanceof Blob?Buffer.from(await b.arrayBuffer()):Buffer.from(b));},async close(){fs.closeSync(fd);closed=true;writerClosed++;},async abort(){if(!closed)fs.closeSync(fd);}};},async getFile(){return {size:fs.statSync(archive).size}}});}};
+const context={unsafeWindow:owner,console,URL,Blob,TextEncoder,Uint8Array,DataView,Map,Set,Date,window:{showSaveFilePicker(){windowCalls++;throw new TypeError('Illegal invocation')}},location:loc,document:{},setTimeout,clearTimeout,setInterval,GM_getValue:(k,d)=>store[k]??d,GM_setValue:(k,v)=>store[k]=v,GM_download:options=>{active++;maxActive=Math.max(active,maxActive);const timer=setTimeout(async()=>{active--;if(deny){options.onerror({error:'not_succeeded',details:{message:'HTTP 403'}});return;}const b=typeof options.url==='string'?bytes:Buffer.from(await options.url.arrayBuffer());fs.writeFileSync(path.join(temp,options.name),b);transfers.push(options.name);options.onload();},30);return {abort(){clearTimeout(timer);active--;options.onabort?.()}};},GM_xmlhttpRequest:options=>{const timer=setTimeout(()=>options.onload({status:200,response:new Blob([bytes]),finalUrl:options.url}),10);return {abort(){clearTimeout(timer);options.onabort?.()}};}};
+vm.runInNewContext(batch,context);const t=context.test;
+const ui=Object.fromEntries(['status','count','scan','files','zip','clear','concurrent','ignore','folder','retry','pause','cancel','body','min','test','scrollMode','progress','progressText','method','partial','resume','evidence'].map(k=>[k,{}]));ui.concurrent.value='3';ui.ignore.checked=true;ui.folder.checked=false;ui.zipDisk={checked:true};ui.saveZip={};ui.method.value='auto';t.bindUI(ui);
+const st=t.state;st.user='fixture';st.complete=true;st.scannedAt=Date.now();
+for(let i=0;i<7;i++){const id=String(i).padStart(24,'0');st.items.set(id,{id,urls:['https://im.vsco.co/example/'+id+'.jpg']});}
+(async()=>{await t.run('files');assert.equal(st.done,7);assert.equal(st.failed.length,0);assert.equal(maxActive,3);assert.equal(transfers.length,7);assert.equal(t.queueSummary(t.checkpoint()).reported,7);assert.equal(t.pendingIDs(t.checkpoint()).length,0);console.log('PASS files 7/7 concurrency='+maxActive+'; '+ui.status.textContent);
+await t.run('zip');assert.equal(st.done,7);assert.equal(st.zipCommitted,true);assert.equal(t.queueSummary(t.checkpoint()).reported,7);assert.equal(st.failed.length,0);assert(fs.existsSync(archive));assert.equal(pickerCalls,1);assert.equal(windowCalls,0);assert.equal(writerClosed,1);assert(Object.values(t.checkpoint().items).every(x=>x.archiveSizeChecked));console.log('PASS zip 7/7 '+ui.status.textContent);
+pickerCancelled=true;await t.run('zip');assert.match(ui.status.textContent,/Seleção cancelada/);assert.equal(windowCalls,0);assert.equal(writerClosed,1);pickerCancelled=false;
+pickerDenied=true;await t.run('zip');assert.match(ui.status.textContent,/activation/);assert.equal(windowCalls,0);assert.equal(writerClosed,1);pickerDenied=false;
+console.log('PASS native receiver; cancellation and permission refusal do not fallback');
+ui.zipDisk.checked=false;await t.run('zip');assert.equal(st.readyArchive.blob.size,fs.statSync(archive).size);assert.equal(st.zipCommitted,false);assert.equal(t.pendingIDs(t.checkpoint()).length,7);assert.equal(pickerCalls,3);assert.equal(writerClosed,1);fs.writeFileSync(path.join(temp,'memory.zip'),Buffer.from(await st.readyArchive.blob.arrayBuffer()));console.log('PASS memory ZIP: no picker, no false saved history, exact size');
+loc.pathname='/fixture';t.check();loc.pathname='/other/gallery';assert.throws(()=>t.check(),/Galeria alterada/);loc.pathname='/fixture/gallery';
+deny=true;await t.run('files');assert.equal(st.done,0);assert.match(ui.status.textContent,/403/);assert.equal(t.pendingIDs(t.checkpoint()).length,7);console.log('PASS HTTP 403 stop: '+ui.status.textContent);
+console.log('TEST_DIR='+temp);
+})().catch(e=>{console.error(e);process.exitCode=1});

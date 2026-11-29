@@ -1,0 +1,122 @@
+[
+  {
+    "version": "4.2",
+    "path": "versions/VSCO-Downloader-4.2.user.js",
+    "original_sha256": "0f3860bc16b97c5ac961bf526b7f14615a7edb92c3d5ac44dc285bc0b32cf49c",
+    "prepared_sha256": "2a934cbf0d3973b42682c6a5046ce9f47046f360c80c45cba99cadfa6687e1b5",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.3",
+    "path": "versions/VSCO-Downloader-4.3.user.js",
+    "original_sha256": "b1e031c025de587cbf313619f94ee2d670e5532bf7bcd8ddfda1d2ac30f2d056",
+    "prepared_sha256": "482e54129fbbca455cf6fc532bb30a68606249090a2f54a948454c208fe87f00",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.4",
+    "path": "versions/VSCO-Downloader-4.4.user.js",
+    "original_sha256": "e98cfc17500798d1e57efbf28afc2721e637743c1766b13b66583dd5e1b4474a",
+    "prepared_sha256": "40f370e348704a288b9833f55a2cf70e610f9b8bfb0804e6c1f704341cf37fa3",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.5",
+    "path": "versions/VSCO-Downloader-4.5.user.js",
+    "original_sha256": "96cb6d98e4dd532a8b4df4276a946c0ea0443ae8b67913ebc45e7e50601df636",
+    "prepared_sha256": "610febe9b03ba32ffca983b500d350105bf5fd4b3a669a219061a05640759115",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.6",
+    "path": "versions/VSCO-Downloader-4.6.user.js",
+    "original_sha256": "a1b2be750f423346d6a4d060ca06e1af3a017833576fe7c4018e747b079fb965",
+    "prepared_sha256": "4cdb85eb2f2e61c9a6e5379791a0023d623cccd67ec03e31ef64f2d690b7cd7a",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.7",
+    "path": "versions/VSCO-Downloader-4.7.user.js",
+    "original_sha256": "daddaf0d43d7713c6a49d8d94f4c921afdba21ab647d8c3f48479e413dd5e9ee",
+    "prepared_sha256": "54ae59db927a5f863fb859fdd47f21352ae1b95fd6c98e95cfb5b83be4d1ebcf",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.8",
+    "path": "versions/VSCO-Downloader-4.8.user.js",
+    "original_sha256": "b08250d349b4f29e12a09e80e795b159cd01c0932aa65475e96e61bbc8897210",
+    "prepared_sha256": "678e0e3fbf6284083ea367f2574842ad1f9be1eaa834c0388bbbded5740e2d9d",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "4.9",
+    "path": "versions/VSCO-Downloader-4.9.user.js",
+    "original_sha256": "b28dbfc501e36c81040ef817ec5f068cbbcc370517a7e435b1f0f7a69207e03e",
+    "prepared_sha256": "c648a996fdff2546cc781c665b6e231c1f8af18f77b5d1c19126c99795698020",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "5.0",
+    "path": "versions/VSCO-Downloader-5.0.user.js",
+    "original_sha256": "ac5fe14d8d94feed0cbb7c094ea607638b16c2b80d51343314a0364044bc67e5",
+    "prepared_sha256": "1b96f6e3bc3ee0e204cfb5666ff7049eb0f13a8ae73e8548b666bd300acc393a",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "5.1",
+    "path": "versions/VSCO-Downloader-5.1.user.js",
+    "original_sha256": "d0fcff7b2ede4b014ab2ace39b55af155e15d5360012d81f8ab2fbde6943f936",
+    "prepared_sha256": "db32342ccdda2999fc074274d8e84cae4a3528bb5d783c99d5ff6168e75b5403",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "6.0-alpha.1",
+    "path": "versions/VSCO-Downloader-6.0-alpha.1.user.js",
+    "original_sha256": "32b1087c11f3996f972e54247a674d66fcd32f24d4f16bef018f8ff729e87782",
+    "prepared_sha256": "7806be2dea06b42de20a8e09a7df0652cda4c6f51bff3cfe33caff71396b0797",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "6.0-alpha.2",
+    "path": "versions/VSCO-Downloader-6.0-alpha.2.user.js",
+    "original_sha256": "cfdb0c78e29c56359e158c1cbbb5a970c96132c39038e510a7b3f1313248f2e1",
+    "prepared_sha256": "5e6df93d52c675bee136422552f4fb391d3ae650804d8d5cd5ea029f8697dd34",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "6.0-alpha.3",
+    "path": "versions/VSCO-Downloader-6.0-alpha.3.user.js",
+    "original_sha256": "7b0ab5e36edf3ff924372370549b5d319712759ddeaa11867d7ae478706c4f64",
+    "prepared_sha256": "9944c727ceac4c554412b1948a3ae917f7bd0b114de9dae2052ee65627ad8bac",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "6.0-alpha.4",
+    "path": "versions/VSCO-Downloader-6.0-alpha.4.user.js",
+    "original_sha256": "5e5fd6ebb62d425ac763d1c6020d76224b25bde18d5369e3b414c6ba8e39a298",
+    "prepared_sha256": "2fcb468cedadf91262cb72e8779f6bae9dd16e2eaa4bfe0ac158062eed20a40f",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  },
+  {
+    "version": "6.0-alpha.5",
+    "path": "versions/VSCO-Downloader-6.0-alpha.5.user.js",
+    "original_sha256": "b812562ddb089adcde0b66e0bcfcf60932bce299b298e7c1a33bb2696c15560e",
+    "prepared_sha256": "7371714a490041d8ed56323d1fd309415334ac40e06bf439e004f25b3394592c",
+    "previous_metadata_license": "GPL-2.0-only",
+    "change": "License metadata and copyright only; line ending normalization."
+  }
+]

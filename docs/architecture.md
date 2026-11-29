@@ -1,0 +1,2 @@
+# Arquitetura
+Descoberta por cursor quando a resposta é verificável; DOM como alternativa parcial, sem descartar itens. Transferências controladas, sem fallback após recusas explícitas. Checkpoint por perfil, IDs e estados de processamento. ZIP STORE em memória limitado a 512 MiB e gravação direta no disco com limite ZIP clássico. Confirmação física externa não deve ser confundida com callback da extensão.

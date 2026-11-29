@@ -1,0 +1,27 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const src=fs.readFileSync(process.argv[2],'utf8');
+new vm.Script(src);
+const batch=src.slice(src.indexOf('// Módulo independente')).replace(/\s*if\(document\.readyState==='loading'\)document\.addEventListener\('DOMContentLoaded',tick,\{once:true\}\);else tick\(\);\s*setInterval\(tick,650\);/,"globalThis.test={state,run,discover,bindUI:(v)=>{ui=v;}};");
+assert(batch.includes('globalThis.test'));
+function fixture(kind){
+ let now=100000, calls=0,pickers=0,scrollWrites=0, writes=0,store={};
+ const id=i=>i.toString(16).padStart(24,'0');
+ const photo=i=>({type:'image',image:{_id:id(i),site_id:123,grid_name:'fixture',perma_subdomain:'fixture',responsive_url:'im.vsco.co/fixture/'+id(i)+'.jpg',is_video:false,width:1536,height:2048}});
+ const anchors=Array.from({length:28},(_,i)=>{const n=i+1,u='https://im.vsco.co/fixture/'+id(n)+'.jpg?w=480';const img={closest:()=>null,currentSrc:u,naturalWidth:480,getAttribute:k=>k==='src'?u:null};return {href:'https://vsco.co/fixture/media/'+id(n),closest:()=>null,querySelector:s=>s==='img'?img:null,getAttribute:()=>null}});
+ const root={get scrollTop(){return 0},set scrollTop(v){scrollWrites++}};
+ const window={showSaveFilePicker(){pickers++;throw Object.assign(new Error('Cancelled'),{name:'AbortError'})}};
+ const c={console,URL,Blob,TextEncoder,Uint8Array,DataView,AbortController,Map,Set,Date:{now:()=>now},window,location:{pathname:'/fixture/gallery',href:'https://vsco.co/fixture/gallery',origin:'https://vsco.co'},document:{scrollingElement:root,querySelectorAll:s=>s.startsWith('main')?[]:anchors},performance:{getEntriesByType:()=>[{name:'https://vsco.co/api/3.0/medias/profile?site_id=123&limit=14&cursor=&include_ads_block=true'}]},setTimeout:(fn,ms)=>{if(ms<30000){now+=ms;queueMicrotask(fn)}return 1},clearTimeout(){},setInterval(){},GM_getValue:(k,d)=>store[k]??d,GM_setValue:(k,v)=>{store[k]=v;writes++},fetch:async u=>{let n=calls++;if(kind==='403')return {status:403,ok:false};if(kind==='terminal'){const media=Array.from({length:n===2?13:14},(_,i)=>photo(n*14+i+1));return {status:200,ok:true,url:u,json:async()=>n===2?{media,previous_cursor:'previous'}:{media,next_cursor:'next-'+n}};}if(kind==='complete')return {status:200,ok:true,url:u,json:async()=>({media:[photo(1),photo(2)],next_cursor:null})};if(n===29)return {status:500,ok:false};let page={media:Array.from({length:14},(_,i)=>photo(n*14+i+1)),next_cursor:'cursor-'+n};return {status:200,ok:true,url:u,json:async()=>page};}};
+ vm.runInNewContext(batch,c);const t=c.test;t.state.user='fixture';t.state.done=0;t.state.skipped=0;
+ const ui=Object.fromEntries(['status','count','scan','files','zip','clear','concurrent','ignore','folder','retry','pause','cancel','body','min','scrollMode','progress','progressText','method','partial','resume','evidence','zipNewOnly'].map(k=>[k,{}]));ui.concurrent.value='3';ui.method.value='auto';ui.partial.checked=false;ui.ignore.checked=true;ui.folder.checked=false;ui.zipDisk={checked:true};ui.saveZip={};t.bindUI(ui);
+ return {t,ui,calls:()=>calls,pickers:()=>pickers,scrollWrites:()=>scrollWrites,store,advance:n=>now+=n};
+}
+(async()=>{
+ let f=fixture('fallback');await f.t.run('zip');assert.equal(f.t.state.items.size,406);assert.equal(f.t.state.apiCount,406);assert.equal(f.t.state.complete,false);assert.equal(f.t.state.source,'API + DOM');assert.match(f.t.state.fallbackReason,/500/);assert.equal(f.pickers(),0);assert.equal(f.scrollWrites(),0);console.log('PASS 406 API + 28 overlapping DOM => 406 preserved, partial, no picker');
+ const before=f.calls();await f.t.run('zip');assert.equal(f.pickers(),0);assert.equal(f.calls(),before);assert.match(f.ui.status.textContent,/Autorize/);console.log('PASS partial blocked until explicit opt-in');
+ f.ui.partial.checked=true;await f.t.run('zip');assert.equal(f.pickers(),1);assert.equal(f.calls(),before);assert.match(f.ui.status.textContent,/Seleção cancelada/);console.log('PASS second click opens picker, no rediscovery; cancel preserves queue');
+ f=fixture('complete');await f.t.run('zip');assert.equal(f.t.state.complete,true);assert.equal(f.pickers(),0);assert.equal(f.t.state.items.size,2);await f.t.run('zip');assert.equal(f.pickers(),1);console.log('PASS complete two-stage ZIP');
+ f=fixture('complete');f.ui.ignore.checked=false;f.ui.zipNewOnly.checked=true;f.store['lb-vsco-gallery-v44-history']={fixture:['000000000000000000000001','000000000000000000000002']};await f.t.run('zip');await f.t.run('zip');assert.equal(f.pickers(),0);assert.match(f.ui.status.textContent,/Nenhuma foto nova/);console.log('PASS empty queue never opens picker');
+ f=fixture('terminal');await f.t.run('zip');assert.equal(f.t.state.items.size,41);assert.equal(f.t.state.complete,true);assert.equal(f.calls(),3);assert.equal(f.pickers(),0);console.log('PASS terminal contract: 14+14+13, previous_cursor, omitted next_cursor');
+ f=fixture('complete');f.ui.ignore.checked=false;f.store['lb-vsco-gallery-v44-history']={fixture:['000000000000000000000001','000000000000000000000002']};await f.t.run('zip');await f.t.run('zip');assert.equal(f.pickers(),1);console.log('PASS ZIP defaults to all photos despite individual history');
+ f=fixture('403');await f.t.run('zip');assert.equal(f.calls(),1);assert.equal(f.t.state.items.size,0);assert.equal(f.pickers(),0);assert.match(f.ui.status.textContent,/403/);console.log('PASS access refusal: no fallback, no picker');
+})().catch(e=>{console.error(e);process.exitCode=1});
